@@ -1,0 +1,73 @@
+import random
+import re
+
+def preprocess(text: str) -> str:
+    """
+    Lowercase, strip whitespace, and remove punctuation so matching is consistent.
+    """
+    if text is None:
+        return ""
+    text = text.lower().strip()
+    # remove punctuation (keep word characters and whitespace)
+    text = re.sub(r"[^\w\s]", "", text)
+    return text
+
+def find_match(text: str, phrases: list) -> str | None:
+    """
+    Return the first phrase from phrases that appears in text as a whole word/phrase.
+    Uses word boundaries so 'hi' doesn't match 'this'.
+    """
+    for phrase in phrases:
+        # escape phrase to handle characters like '.' and use word boundaries
+        pattern = r"\b" + re.escape(phrase.lower()) + r"\b"
+        if re.search(pattern, text):
+            return phrase
+    return None
+
+greetings = ["hi", "hello", "hey", "good morning", "good evening"]
+greeting_responses = ["Hello!", "Hi there!", "Hey!", "Nice to meet you!"]
+
+bye_words = ["bye", "goodbye", "see you", "exit"]
+bye_responses = ["Goodbye!", "See you soon!", "Take care!"]
+
+about_questions = ["who are you", "what are you", "tell me about yourself"]
+about_response = "I am a sai!"
+
+help_questions = ["help", "assist", "support"]
+help_response = "Sure! How can I assist you?"
+
+def get_response(user_input: str) -> str:
+    text = preprocess(user_input)
+
+    if find_match(text, greetings):
+        return random.choice(greeting_responses)
+
+    if find_match(text, bye_words):
+        return random.choice(bye_responses)
+
+    if find_match(text, about_questions):
+        return about_response
+
+    if find_match(text, help_questions):
+        return help_response
+
+    return "I'm not sure how to answer that. Try asking something else!"
+
+def main():
+    print("Chatbot: Hello! Type 'bye' to exit.")
+    try:
+        while True:
+            user = input("You: ")
+            response = get_response(user)
+            print("Chatbot:", response)
+
+            # use the same preprocessing/matching to decide whether to quit
+            if find_match(preprocess(user), bye_words):
+                break
+    except KeyboardInterrupt:
+        print("\nChatbot: Bye!")
+    except EOFError:
+        print("\nChatbot: Bye!")
+
+if __name__ == "__main__":
+    main()
